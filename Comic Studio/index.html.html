@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charlotte's Web Comic Studio | Adaptation: From Novel to Comic</title>
+    <!-- Google Fonts: Fredoka (Friendly Headings), Inter & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+                        display: ['Fredoka', 'Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        farm: {
+                            cream: '#FDFBF4',
+                            yellow: '#FEF6D8',
+                            amber: '#FDE68A',
+                            green: '#E7F3E8',
+                            sage: '#A7C9A9',
+                            leaf: '#4D7C55',
+                            brown: '#4A3B32',
+                            wood: '#785A46',
+                            barn: '#D96B52',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(74, 59, 50, 0.08)',
+                        'card': '0 8px 25px -5px rgba(74, 59, 50, 0.1)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FDFBF4;
+            color: #4A3B32;
+        }
+        .tab-active {
+            background-color: #4D7C55;
+            color: #FFFFFF;
+            box-shadow: 0 4px 10px rgba(77, 124, 85, 0.25);
+        }
+        .panel-box {
+            border: 2px solid #4A3B32;
+            border-radius: 1rem;
+            background-color: #FFFFFF;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .panel-box:focus-within {
+            box-shadow: 0 0 0 4px rgba(167, 201, 169, 0.45);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDFBF4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6CCB8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B8AA90;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        /* Scroll reveal transition for Our Class sections */
+        .scroll-section {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .scroll-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-farm-amber selection:text-farm-brown">
+
+    <!-- Top Header & Group Info Bar -->
+    <header class="bg-farm-yellow border-b-2 border-amber-200/80 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Logo & Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-farm-leaf text-white flex items-center justify-center shadow-sm shrink-0">
+                        <!-- Spider Web & Piglet Icon SVG -->
+                        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9" stroke-dasharray="3 2"/>
+                            <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>
+                            <circle cx="12" cy="12" r="3" fill="#FEF6D8" stroke="#4A3B32"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-display text-xl sm:text-2xl font-bold text-farm-brown tracking-tight leading-none">
+                            Charlotte's Web Comic Studio
+                        </h1>
+                        <p class="text-xs sm:text-sm text-farm-wood font-medium mt-1">
+                            Grade 2 English • <span class="text-farm-leaf font-semibold">Adaptation: From Novel to Comic</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Group Name & Auto-Save Status -->
+                <div class="flex items-center gap-2 sm:gap-3 bg-white/80 px-3 py-1.5 rounded-2xl border border-amber-200">
+                    <label for="globalGroupName" class="text-xs font-bold text-farm-wood whitespace-nowrap">
+                        🐷 Group:
+                    </label>
+                    <input type="text" id="globalGroupName" placeholder="e.g., Team Wilbur (1조)" 
+                        class="bg-transparent border-b border-farm-sage focus:border-farm-leaf focus:outline-none text-sm font-semibold text-farm-brown w-36 sm:w-44 px-1 py-0.5"
+                        oninput="saveState()">
+                    <span id="saveIndicator" class="text-xs text-farm-leaf font-medium flex items-center gap-1 whitespace-nowrap">
+                        <span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span> Saved
+                    </span>
+                </div>
+            </div>
+
+            <!-- Top Step Navigation (4 Main Steps) -->
+            <nav class="flex items-center gap-2 overflow-x-auto pt-3 pb-1 no-scrollbar" aria-label="Learning Steps">
+                <button onclick="switchTab('our-class')" data-tab="our-class"
+                    class="nav-btn tab-active px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5">
+                    <span>1.</span> Our Class
+                </button>
+                <span class="text-amber-300 font-bold">→</span>
+                <button onclick="switchTab('activity-1')" data-tab="activity-1"
+                    class="nav-btn bg-white/70 hover:bg-white text-farm-brown border border-amber-200/60 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5">
+                    <span>2.</span> Adaptation Planner
+                </button>
+                <span class="text-amber-300 font-bold">→</span>
+                <button onclick="switchTab('activity-2')" data-tab="activity-2"
+                    class="nav-btn bg-white/70 hover:bg-white text-farm-brown border border-amber-200/60 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5">
+                    <span>3.</span> 4-Panel Planner
+                </button>
+                <span class="text-amber-300 font-bold">→</span>
+                <button onclick="switchTab('prompt-studio')" data-tab="prompt-studio"
+                    class="nav-btn bg-white/70 hover:bg-white text-farm-brown border border-amber-200/60 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5">
+                    <span>4.</span> AI Prompt Studio
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- =========================================================
+             TAB 1: OUR CLASS (SINGLE-COLUMN EDITORIAL STORYBOOK FLOW)
+        ========================================================== -->
+        <section id="tab-our-class" class="tab-content max-w-3xl mx-auto space-y-10 pb-8">
+
+            <!-- Section 1: Previous Learning -->
+            <article class="scroll-section bg-white rounded-3xl p-7 sm:p-9 border border-amber-200/80 shadow-soft space-y-6">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-farm-leaf bg-farm-green px-3.5 py-1.5 rounded-full">
+                        01 • Previous Learning
+                    </span>
+                    <span class="text-xs font-medium text-farm-wood">지난 시간 복습</span>
+                </div>
+
+                <div class="space-y-2">
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-farm-brown tracking-tight">
+                        Previous Learning
+                    </h2>
+                    <p class="text-lg sm:text-xl text-farm-brown font-medium leading-relaxed">
+                        "We learned about Wilbur, Charlotte, and their friendship."
+                    </p>
+                    <p class="text-sm sm:text-base text-farm-wood">
+                        지난 시간에는 아기 돼지 윌버(Wilbur)와 거미 샬롯(Charlotte)의 따뜻한 우정과 농장 이야기를 읽었습니다.
+                    </p>
+                </div>
+
+                <!-- Refined Storybook Barn & Web Illustration -->
+                <div class="bg-farm-cream rounded-2xl p-6 border border-amber-200/60 flex justify-center">
+                    <svg class="w-full max-w-md h-44" viewBox="0 0 420 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="420" height="180" rx="16" fill="#FDFBF4"/>
+                        <circle cx="340" cy="46" r="24" fill="#FDE68A" opacity="0.7"/>
+                        <path d="M0 142 Q120 128 240 142 T420 136 L420 180 L0 180 Z" fill="#E7F3E8"/>
+                        <path d="M55 142 L55 82 L115 44 L175 82 L175 142 Z" fill="#D96B52"/>
+                        <path d="M47 85 L115 39 L183 85" stroke="#4A3B32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="94" y="98" width="42" height="44" rx="4" fill="#FEF6D8" stroke="#4A3B32" stroke-width="2.5"/>
+                        <path d="M94 98 L136 142 M136 98 L94 142" stroke="#4A3B32" stroke-width="2"/>
+                        <path d="M175 56 Q230 62 285 45" stroke="#A7C9A9" stroke-width="1.5" stroke-dasharray="3 3"/>
+                        <circle cx="242" cy="76" r="26" stroke="#785A46" stroke-width="1.2" stroke-opacity="0.45"/>
+                        <circle cx="242" cy="76" r="16" stroke="#785A46" stroke-width="1.2" stroke-opacity="0.45"/>
+                        <path d="M242 46 V106 M212 76 H272 M221 55 L263 97 M263 55 L221 97" stroke="#785A46" stroke-width="1.2" stroke-opacity="0.45"/>
+                        <circle cx="242" cy="84" r="5" fill="#4A3B32"/>
+                        <ellipse cx="322" cy="126" rx="26" ry="18" fill="#F8C8C4" stroke="#4A3B32" stroke-width="2.5"/>
+                        <circle cx="345" cy="120" r="13" fill="#F8C8C4" stroke="#4A3B32" stroke-width="2.5"/>
+                        <ellipse cx="355" cy="122" rx="5" ry="4" fill="#F29F99" stroke="#4A3B32" stroke-width="2"/>
+                        <circle cx="344" cy="117" r="2" fill="#4A3B32"/>
+                        <path d="M306 142 V150 M316 143 V150 M332 143 V150 M340 142 V150" stroke="#4A3B32" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M296 122 Q287 115 292 110 Q297 107 294 116" stroke="#4A3B32" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </article>
+
+            <!-- Section 2: Today's Mission -->
+            <article class="scroll-section bg-farm-yellow/60 rounded-3xl p-7 sm:p-9 border border-amber-300/80 shadow-soft space-y-6">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-amber-900 bg-amber-200/80 px-3.5 py-1.5 rounded-full">
+                        02 • Today's Mission
+                    </span>
+                    <span class="text-xs font-medium text-farm-wood">오늘의 수업 주제</span>
+                </div>
+
+                <div class="space-y-2">
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-farm-brown tracking-tight">
+                        Adaptation: From Novel to Comic
+                    </h2>
+                    <p class="text-lg sm:text-xl text-farm-leaf font-bold">
+                        "Choose a scene and create your own comic!"
+                    </p>
+                    <p class="text-sm sm:text-base text-farm-wood">
+                        원작의 한 장면을 선택하고, 우리 모둠만의 새로운 아이디어를 더해 4컷 만화로 각색합니다.
+                    </p>
+                </div>
+
+                <!-- Large 4-Panel Comic Storyboard Illustration -->
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border-2 border-farm-brown/80 shadow-sm">
+                    <div class="grid grid-cols-2 gap-3.5">
+                        <div class="rounded-xl border-2 border-farm-brown/70 bg-farm-cream p-3.5 flex flex-col justify-between h-28">
+                            <span class="text-xs font-bold text-farm-wood">PANEL 1 • Scene</span>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-white px-2.5 py-1 rounded-lg border border-amber-200 font-semibold text-farm-brown">"Oh no!"</span>
+                                <span class="text-2xl">🐷</span>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border-2 border-farm-brown/70 bg-farm-green/50 p-3.5 flex flex-col justify-between h-28">
+                            <span class="text-xs font-bold text-farm-leaf">PANEL 2 • Change</span>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-white px-2.5 py-1 rounded-lg border border-farm-sage font-semibold text-farm-brown">"I have an idea!"</span>
+                                <span class="text-2xl">🕷️</span>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border-2 border-farm-brown/70 bg-farm-yellow/60 p-3.5 flex flex-col justify-between h-28">
+                            <span class="text-xs font-bold text-amber-900">PANEL 3 • Action</span>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-white px-2.5 py-1 rounded-lg border border-amber-300 font-semibold text-farm-brown">"SOME PIG!"</span>
+                                <span class="text-2xl">✨</span>
+                            </div>
+                        </div>
+                        <div class="rounded-xl border-2 border-farm-brown/70 bg-orange-50 p-3.5 flex flex-col justify-between h-28">
+                            <span class="text-xs font-bold text-farm-barn">PANEL 4 • Effect</span>
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs bg-white px-2.5 py-1 rounded-lg border border-orange-200 font-semibold text-farm-brown">"Thank you!"</span>
+                                <span class="text-2xl">🌟</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Section 3: Learning Goals -->
+            <article class="scroll-section bg-white rounded-3xl p-7 sm:p-9 border border-farm-sage/70 shadow-soft space-y-6">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-farm-leaf bg-farm-green px-3.5 py-1.5 rounded-full">
+                        03 • Learning Goals
+                    </span>
+                    <span class="text-xs font-medium text-farm-wood">오늘의 학습 목표</span>
+                </div>
+
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-farm-brown">
+                    Learning Goals
+                </h2>
+
+                <div class="space-y-3.5">
+                    <div class="flex items-center gap-4 bg-farm-cream p-4 rounded-2xl border border-amber-200/70">
+                        <div class="w-11 h-11 rounded-xl bg-farm-green text-farm-leaf font-display font-bold text-lg flex items-center justify-center shrink-0">
+                            1
+                        </div>
+                        <p class="text-base sm:text-lg font-bold text-farm-brown">
+                            I can plan my adaptation.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4 bg-farm-cream p-4 rounded-2xl border border-amber-200/70">
+                        <div class="w-11 h-11 rounded-xl bg-farm-yellow text-amber-900 font-display font-bold text-lg flex items-center justify-center shrink-0">
+                            2
+                        </div>
+                        <p class="text-base sm:text-lg font-bold text-farm-brown">
+                            I can create a four-panel comic.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4 bg-farm-cream p-4 rounded-2xl border border-amber-200/70">
+                        <div class="w-11 h-11 rounded-xl bg-orange-100 text-farm-barn font-display font-bold text-lg flex items-center justify-center shrink-0">
+                            3
+                        </div>
+                        <p class="text-base sm:text-lg font-bold text-farm-brown">
+                            I can improve my comic with AI.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Section 4: Group Responsibilities -->
+            <article class="scroll-section bg-white rounded-3xl p-7 sm:p-9 border border-amber-200/80 shadow-soft space-y-6">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-farm-wood bg-farm-cream px-3.5 py-1.5 rounded-full border border-amber-200">
+                        04 • Teamwork
+                    </span>
+                    <span class="text-xs font-medium text-farm-wood">모둠 활동 약속</span>
+                </div>
+
+                <div class="space-y-1.5">
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-farm-brown">
+                        Group Responsibilities
+                    </h2>
+                    <p class="text-sm sm:text-base text-farm-wood">
+                        모든 학생이 자유롭게 아이디어를 제안하고, 서로 도우며 함께 만화를 완성합니다.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-farm-cream p-4 rounded-2xl border border-amber-200/60 flex items-start gap-3.5">
+                        <span class="text-2xl mt-0.5">💬</span>
+                        <div>
+                            <h3 class="font-display font-bold text-base text-farm-brown">Share Ideas</h3>
+                            <p class="text-sm text-farm-wood mt-0.5">자유롭게 각색 아이디어를 이야기해요.</p>
+                        </div>
+                    </div>
+                    <div class="bg-farm-cream p-4 rounded-2xl border border-amber-200/60 flex items-start gap-3.5">
+                        <span class="text-2xl mt-0.5">✍️</span>
+                        <div>
+                            <h3 class="font-display font-bold text-base text-farm-brown">Write in English</h3>
+                            <p class="text-sm text-farm-wood mt-0.5">배운 쉬운 영어 문장으로 함께 작성해요.</p>
+                        </div>
+                    </div>
+                    <div class="bg-farm-cream p-4 rounded-2xl border border-amber-200/60 flex items-start gap-3.5">
+                        <span class="text-2xl mt-0.5">📱</span>
+                        <div>
+                            <h3 class="font-display font-bold text-base text-farm-brown">Use the Tablet</h3>
+                            <p class="text-sm text-farm-wood mt-0.5">차례를 지키며 태블릿에 내용을 입력해요.</p>
+                        </div>
+                    </div>
+                    <div class="bg-farm-cream p-4 rounded-2xl border border-amber-200/60 flex items-start gap-3.5">
+                        <span class="text-2xl mt-0.5">🤝</span>
+                        <div>
+                            <h3 class="font-display font-bold text-base text-farm-brown">Check Together</h3>
+                            <p class="text-sm text-farm-wood mt-0.5">AI 피드백과 결과를 모둠원이 함께 검토해요.</p>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Section 5: Learning Process -->
+            <article class="scroll-section bg-farm-green/60 rounded-3xl p-7 sm:p-9 border border-farm-sage/80 shadow-soft space-y-6">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-widest text-farm-leaf bg-white px-3.5 py-1.5 rounded-full">
+                        05 • Step-by-Step
+                    </span>
+                    <span class="text-xs font-medium text-farm-wood">수업 진행 순서</span>
+                </div>
+
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-farm-brown">
+                    Learning Process
+                </h2>
+
+                <div class="space-y-3">
+                    <div class="bg-white/95 px-5 py-3.5 rounded-2xl border border-farm-sage/60 flex items-center gap-4">
+                        <span class="text-xl">📖</span>
+                        <span class="font-display font-bold text-base text-farm-brown">1. Understand Adaptation</span>
+                    </div>
+                    <div class="bg-white/95 px-5 py-3.5 rounded-2xl border border-farm-sage/60 flex items-center gap-4">
+                        <span class="text-xl">🧭</span>
+                        <span class="font-display font-bold text-base text-farm-brown">2. Make an Adaptation Plan</span>
+                    </div>
+                    <div class="bg-white/95 px-5 py-3.5 rounded-2xl border border-farm-sage/60 flex items-center gap-4">
+                        <span class="text-xl">🖼️</span>
+                        <span class="font-display font-bold text-base text-farm-brown">3. Plan a Four-Panel Comic</span>
+                    </div>
+                    <div class="bg-white/95 px-5 py-3.5 rounded-2xl border border-farm-sage/60 flex items-center gap-4">
+                        <span class="text-xl">✨</span>
+                        <span class="font-display font-bold text-base text-farm-brown">4. Create a Comic with AI</span>
+                    </div>
+                    <div class="bg-white/95 px-5 py-3.5 rounded-2xl border border-farm-sage/60 flex items-center gap-4">
+                        <span class="text-xl">🏛️</span>
+                        <span class="font-display font-bold text-base text-farm-brown">5. Share Your Comic</span>
+                    </div>
+                </div>
+
+                <div class="pt-3 text-center">
+                    <button onclick="switchTab('activity-1')"
+                        class="bg-farm-leaf hover:bg-green-800 active:scale-[0.98] text-white font-display font-bold text-base sm:text-lg px-9 py-4 rounded-2xl shadow-md transition-all inline-flex items-center gap-2.5">
+                        Start Activity 1: Adaptation Planner <span>→</span>
+                    </button>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- =========================================================
+             TAB 2: ACTIVITY 1 – ADAPTATION PLANNER (KEEP-CHANGE-EFFECT)
+        ========================================================== -->
+        <section id="tab-activity-1" class="tab-content hidden animate-fade-in space-y-6">
+            <!-- Header Banner -->
+            <div class="bg-white rounded-3xl p-6 border-2 border-farm-sage/60 shadow-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-farm-leaf bg-farm-green px-3 py-1 rounded-full">
+                        Step 2 • Group Thinking First
+                    </span>
+                    <h2 class="font-display text-2xl font-bold text-farm-brown mt-2">
+                        Activity 1: Adaptation Planner
+                    </h2>
+                    <p class="text-sm text-farm-wood mt-1">
+                        Decide your group's adaptation idea in <strong>one simple sentence</strong> for each part. (각 항목을 쉬운 영어 한 문장으로 작성해 보세요.)
+                    </p>
+                </div>
+                <!-- Hint Toggle Button (Hidden by default per UI rules) -->
+                <button onclick="toggleAct1Hints()" id="btnAct1Hint"
+                    class="self-start sm:self-center bg-farm-yellow hover:bg-farm-amber text-farm-brown font-bold text-sm px-4 py-2.5 rounded-2xl border border-amber-300 transition-all flex items-center gap-2 shrink-0 shadow-sm">
+                    <span>💡</span> Need a Hint? (힌트 보기)
+                </button>
+            </div>
+
+            <!-- Collapsible Hint Box (Initially Hidden) -->
+            <div id="act1HintBox" class="hidden bg-farm-yellow/90 border-2 border-amber-300 rounded-3xl p-5 shadow-soft animate-fade-in">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="font-bold text-farm-brown flex items-center gap-2">
+                        <span>💡</span> Thinking Hints (생각을 돕는 힌트)
+                    </h4>
+                    <button onclick="toggleAct1Hints()" class="text-xs font-bold text-farm-wood hover:text-farm-brown underline">Close</button>
+                </div>
+                <p class="text-xs text-farm-wood mb-3">
+                    Don't copy! Use these ideas to spark your own group's imagination:
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                    <div class="bg-white/90 p-3.5 rounded-2xl border border-amber-200">
+                        <span class="font-bold text-farm-leaf block mb-1">1. KEEP Ideas (유지할 요소)</span>
+                        <ul class="list-disc list-inside text-farm-brown space-y-1">
+                            <li>Charlotte and Wilbur's friendship</li>
+                            <li>Charlotte writing words to save Wilbur</li>
+                            <li>The barn setting and animal friends</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white/90 p-3.5 rounded-2xl border border-amber-200">
+                        <span class="font-bold text-farm-barn block mb-1">2. CHANGE Ideas (바꿀 요소)</span>
+                        <ul class="list-disc list-inside text-farm-brown space-y-1">
+                            <li>Change the setting to a modern school or space</li>
+                            <li>Change the web message to an SNS post</li>
+                            <li>Change Wilbur into a shy robot or puppy</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white/90 p-3.5 rounded-2xl border border-amber-200">
+                        <span class="font-bold text-amber-700 block mb-1">3. EFFECT Ideas (이야기의 변화)</span>
+                        <ul class="list-disc list-inside text-farm-brown space-y-1">
+                            <li>Make the story funnier and more modern</li>
+                            <li>Show friendship in a new, exciting way</li>
+                            <li>Help students relate to Wilbur's feelings</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KEEP - CHANGE - EFFECT Input Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- KEEP -->
+                <div class="bg-white rounded-3xl p-6 border-2 border-farm-green shadow-soft flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-farm-green text-farm-leaf font-display font-bold px-3.5 py-1 rounded-xl text-base">
+                                1. KEEP (유지)
+                            </span>
+                            <span class="text-2xl">🔒</span>
+                        </div>
+                        <label for="inputKeep" class="block font-bold text-lg text-farm-brown mb-1">
+                            What will you keep?
+                        </label>
+                        <p class="text-sm text-farm-wood mb-3">원작에서 그대로 유지할 핵심 요소는 무엇인가요?</p>
+                    </div>
+                    <div class="bg-farm-cream p-3.5 rounded-2xl border border-farm-sage/50">
+                        <span class="text-base font-bold text-farm-leaf block mb-1.5">I will keep...</span>
+                        <textarea id="inputKeep" rows="3" placeholder="I will keep ..."
+                            class="w-full bg-white rounded-xl p-3 text-base sm:text-lg text-farm-brown border border-gray-200 focus:border-farm-leaf focus:outline-none resize-none leading-snug"
+                            oninput="handleAct1Input('keep')">I will keep </textarea>
+                    </div>
+                    <!-- Inline AI Feedback Area for KEEP -->
+                    <div id="fb-act1-keep" class="mt-3 min-h-[24px]"></div>
+                </div>
+
+                <!-- CHANGE -->
+                <div class="bg-white rounded-3xl p-6 border-2 border-amber-200 shadow-soft flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-farm-yellow text-amber-800 font-display font-bold px-3.5 py-1 rounded-xl text-base">
+                                2. CHANGE (변화)
+                            </span>
+                            <span class="text-2xl">🔄</span>
+                        </div>
+                        <label for="inputChange" class="block font-bold text-lg text-farm-brown mb-1">
+                            What will you change?
+                        </label>
+                        <p class="text-sm text-farm-wood mb-3">배경, 인물, 소품 등 무엇을 새롭게 바꿀 건가요?</p>
+                    </div>
+                    <div class="bg-farm-cream p-3.5 rounded-2xl border border-amber-200">
+                        <span class="text-base font-bold text-amber-800 block mb-1.5">I will change...</span>
+                        <textarea id="inputChange" rows="3" placeholder="I will change ..."
+                            class="w-full bg-white rounded-xl p-3 text-base sm:text-lg text-farm-brown border border-gray-200 focus:border-amber-500 focus:outline-none resize-none leading-snug"
+                            oninput="handleAct1Input('change')">I will change </textarea>
+                    </div>
+                    <!-- Inline AI Feedback Area for CHANGE -->
+                    <div id="fb-act1-change" class="mt-3 min-h-[24px]"></div>
+                </div>
+
+                <!-- EFFECT -->
+                <div class="bg-white rounded-3xl p-6 border-2 border-orange-200 shadow-soft flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-orange-100 text-farm-barn font-display font-bold px-3.5 py-1 rounded-xl text-base">
+                                3. EFFECT (효과)
+                            </span>
+                            <span class="text-2xl">✨</span>
+                        </div>
+                        <label for="inputEffect" class="block font-bold text-lg text-farm-brown mb-1">
+                            How will this change affect the story?
+                        </label>
+                        <p class="text-sm text-farm-wood mb-3">이 변화가 이야기의 분위기나 감동에 어떤 영향을 줄까요?</p>
+                    </div>
+                    <div class="bg-farm-cream p-3.5 rounded-2xl border border-orange-200">
+                        <span class="text-base font-bold text-farm-barn block mb-1.5">This will make...</span>
+                        <textarea id="inputEffect" rows="3" placeholder="This will make ..."
+                            class="w-full bg-white rounded-xl p-3 text-base sm:text-lg text-farm-brown border border-gray-200 focus:border-farm-barn focus:outline-none resize-none leading-snug"
+                            oninput="handleAct1Input('effect')">This will make </textarea>
+                    </div>
+                    <!-- Inline AI Feedback Area for EFFECT -->
+                    <div id="fb-act1-effect" class="mt-3 min-h-[24px]"></div>
+                </div>
+            </div>
+
+            <!-- Auto AI Coach Info Banner (Replaces manual Check button) -->
+            <div class="bg-farm-green/60 rounded-3xl p-5 border-2 border-farm-sage/60 flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-white text-2xl flex items-center justify-center shrink-0 shadow-sm">
+                    🦉
+                </div>
+                <div>
+                    <h3 class="font-display text-lg font-bold text-farm-brown">Auto AI Coach is Ready!</h3>
+                    <p class="text-sm sm:text-base text-farm-wood">
+                        Type your sentence above and pause for 1.5 seconds. The AI Coach will automatically check your idea right below each box!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Next Step Button -->
+            <div class="text-center pt-2">
+                <button onclick="switchTab('activity-2')"
+                    class="bg-farm-brown hover:bg-stone-800 text-white font-bold text-base sm:text-lg px-8 py-4 rounded-2xl shadow-md transition-all inline-flex items-center gap-2">
+                    Go to Activity 2: 4-Panel Comic Planner <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3: ACTIVITY 2 – FOUR-PANEL COMIC PLANNER
+        ========================================================== -->
+        <section id="tab-activity-2" class="tab-content hidden animate-fade-in space-y-6">
+            <!-- Auto-Linked Activity 1 Summary Banner -->
+            <div class="bg-farm-yellow/80 rounded-3xl p-5 sm:p-6 border-2 border-amber-300 shadow-soft">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-900 bg-amber-200/80 px-3.5 py-1 rounded-full">
+                        🔗 Linked from Activity 1 (우리 모둠의 각색 의도)
+                    </span>
+                    <button onclick="switchTab('activity-1')" class="text-sm font-bold text-farm-wood hover:underline">
+                        ✏️ Edit Plan
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mt-2 text-base">
+                    <div class="bg-white/90 p-3.5 rounded-2xl border border-amber-200">
+                        <span class="font-bold text-farm-leaf text-xs sm:text-sm block">KEEP</span>
+                        <p id="summaryKeep" class="text-farm-brown font-medium mt-1 italic">Not written yet.</p>
+                    </div>
+                    <div class="bg-white/90 p-3.5 rounded-2xl border border-amber-200">
+                        <span class="font-bold text-amber-800 text-xs sm:text-sm block">CHANGE</span>
+                        <p id="summaryChange" class="text-farm-brown font-medium mt-1 italic">Not written yet.</p>
+                    </div>
+                    <div class="bg-white/90 p-3.5 rounded-2xl border border-amber-200">
+                        <span class="font-bold text-farm-barn text-xs sm:text-sm block">EFFECT</span>
+                        <p id="summaryEffect" class="text-farm-brown font-medium mt-1 italic">Not written yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- A. Common Settings -->
+            <div class="bg-white rounded-3xl p-6 border-2 border-farm-sage/60 shadow-soft">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="w-10 h-10 rounded-xl bg-farm-green text-2xl flex items-center justify-center">🎬</span>
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-farm-brown">A. Common Settings (네 컷 공통 설정)</h3>
+                        <p class="text-sm text-farm-wood">Set the characters, place, and drawing style once for all 4 panels.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="commonChars" class="block text-base font-bold text-farm-brown mb-1.5">
+                            Characters (등장인물)
+                        </label>
+                        <input type="text" id="commonChars" placeholder="e.g., Wilbur (shy pig), Charlotte (smart spider)"
+                            class="w-full bg-farm-cream rounded-xl px-4 py-3 text-base text-farm-brown border border-gray-200 focus:border-farm-leaf focus:outline-none"
+                            oninput="saveState()">
+                    </div>
+                    <div>
+                        <label for="commonSetting" class="block text-base font-bold text-farm-brown mb-1.5">
+                            Setting (장소와 시간)
+                        </label>
+                        <input type="text" id="commonSetting" placeholder="e.g., A bright middle school classroom, morning"
+                            class="w-full bg-farm-cream rounded-xl px-4 py-3 text-base text-farm-brown border border-gray-200 focus:border-farm-leaf focus:outline-none"
+                            oninput="saveState()">
+                    </div>
+                    <div>
+                        <label for="commonStyle" class="block text-base font-bold text-farm-brown mb-1.5">
+                            Comic Style (만화 분위기/그림체)
+                        </label>
+                        <select id="commonStyle" onchange="saveState()"
+                            class="w-full bg-farm-cream rounded-xl px-4 py-3 text-base text-farm-brown border border-gray-200 focus:border-farm-leaf focus:outline-none">
+                            <option value="Warm pastel storybook comic style">Warm pastel storybook (따뜻한 동화책)</option>
+                            <option value="Cute webtoon digital comic style">Cute webtoon style (귀여운 웹툰)</option>
+                            <option value="Hand-drawn watercolor comic style">Hand-drawn watercolor (수채화 일러스트)</option>
+                            <option value="Funny cartoon strip style">Funny cartoon strip (유쾌한 명랑만화)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- B. Four-Panel Storyboard (2x2 Grid) -->
+            <div class="bg-white rounded-3xl p-6 border-2 border-amber-100 shadow-soft">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl bg-farm-yellow text-2xl flex items-center justify-center">🖼️</span>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-farm-brown">B. Four-Panel Storyboard (네 컷 만화 설계)</h3>
+                            <p class="text-sm text-farm-wood">Write the main scene & action for each panel. AI Coach will check automatically right below!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2x2 Panel Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="panelsContainer">
+                    <!-- Panels 1 to 4 generated cleanly -->
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex items-center justify-between">
+                <button onclick="switchTab('activity-1')"
+                    class="bg-white hover:bg-gray-50 text-farm-brown font-bold text-base px-6 py-3.5 rounded-2xl border border-gray-300 transition-all">
+                    ← Back to Activity 1
+                </button>
+                <button onclick="switchTab('prompt-studio')"
+                    class="bg-farm-brown hover:bg-stone-800 text-white font-bold text-base sm:text-lg px-8 py-4 rounded-2xl shadow-md transition-all inline-flex items-center gap-2">
+                    Generate AI Prompt <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 4: AI PROMPT STUDIO (FULL-WIDTH PROMPT GENERATOR + EXTERNAL EXHIBITION LINK)
+        ========================================================== -->
+        <section id="tab-prompt-studio" class="tab-content hidden animate-fade-in max-w-4xl mx-auto space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-farm-sage/60 shadow-soft space-y-6">
+                <!-- Header & Prominent Copy Button -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-100 pb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-farm-leaf bg-farm-green px-3.5 py-1 rounded-full">
+                            Step 4 • Ready for Image AI
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-farm-brown mt-2">
+                            AI Comic Prompt Generator
+                        </h2>
+                        <p class="text-sm sm:text-base text-farm-wood mt-1">
+                            Your ideas from Activity 1 &amp; 2 are combined below. Copy and paste this prompt into an external image AI tool (e.g., ChatGPT)!
+                        </p>
+                    </div>
+                    <button onclick="copyGeneratedPrompt()"
+                        class="bg-farm-leaf hover:bg-green-800 active:scale-[0.98] text-white font-display font-bold text-base px-6 py-3.5 rounded-2xl shadow-md transition-all flex items-center gap-2.5 shrink-0 self-start sm:self-center">
+                        <span>📋</span> Copy Prompt
+                    </button>
+                </div>
+
+                <!-- Wide Prompt Display & Edit Box -->
+                <div class="space-y-2.5">
+                    <div class="bg-farm-cream rounded-2xl p-5 border-2 border-amber-200/90 shadow-inner">
+                        <textarea id="generatedPromptText" rows="15"
+                            class="w-full bg-transparent text-sm sm:text-base font-mono text-farm-brown focus:outline-none leading-relaxed resize-y"
+                            oninput="saveState()"></textarea>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-farm-wood px-1">
+                        <span>💡 Tip: You can edit the prompt text directly before copying it.</span>
+                        <button onclick="buildPromptFromState()" class="text-farm-leaf font-bold hover:underline self-start sm:self-auto">
+                            🔄 Refresh from Planner
+                        </button>
+                    </div>
+                </div>
+
+                <!-- External AI Guidance Box -->
+                <div class="bg-farm-yellow/80 rounded-2xl p-5 border border-amber-300 flex items-start gap-3.5">
+                    <span class="text-2xl shrink-0">⚠️</span>
+                    <div class="text-sm sm:text-base text-farm-brown space-y-1">
+                        <p class="font-bold">AI is a helper, not the boss! (AI 결과물 검토하기)</p>
+                        <p class="text-sm text-farm-wood leading-relaxed">
+                            복사한 프롬프트를 ChatGPT 등 외부 이미지 생성 AI에 붙여넣어 만화를 만들어 보세요. 생성된 만화가 모둠의 각색 의도와 다르다면, 프롬프트를 수정해 다시 시도해 보세요!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation: Back & External Comic Exhibition Link -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                <button onclick="switchTab('activity-2')"
+                    class="w-full sm:w-auto bg-white hover:bg-gray-50 text-farm-brown font-bold text-base px-6 py-3.5 rounded-2xl border border-gray-300 transition-all text-center">
+                    ← Back to Activity 2
+                </button>
+
+                <a id="externalExhibitionLink" href="#comic-exhibition" target="_blank" rel="noopener noreferrer"
+                    onclick="handleExternalExhibitionClick(event)"
+                    class="w-full sm:w-auto bg-farm-brown hover:bg-stone-800 active:scale-[0.98] text-white font-display font-bold text-base sm:text-lg px-8 py-4 rounded-2xl shadow-md transition-all inline-flex items-center justify-center gap-2.5">
+                    Go to Comic Exhibition <span>→</span>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Toast / Notification Message Box (No alert() used!) -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-farm-brown text-white px-5 py-3.5 rounded-2xl shadow-lg flex items-center gap-3 border border-amber-400/40">
+            <span id="toastIcon" class="text-xl">✅</span>
+            <p id="toastMessage" class="text-sm font-semibold"></p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-farm-cream border-t border-amber-200/60 py-4 mt-10">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-xs text-farm-wood gap-2">
+            <p class="font-semibold">Charlotte's Web Comic Studio • Middle School Grade 2 English</p>
+            <p>"Students create their own ideas. AI helps them develop those ideas."</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // =========================================================================
+        // 1. STATE MANAGEMENT & LOCAL STORAGE AUTO-SAVE
+        // =========================================================================
+        const STORAGE_KEY = 'charlottes_web_studio_v1';
+
+        let appState = {
+            groupName: '',
+            act1: {
+                keep: 'I will keep ',
+                change: 'I will change ',
+                effect: 'This will make '
+            },
+            act2: {
+                characters: '',
+                setting: '',
+                style: 'Warm pastel storybook comic style',
+                panels: [
+                    { action: '', feeling: '', camera: 'Wide shot', dialogue: '', effect: 'None' },
+                    { action: '', feeling: '', camera: 'Close-up', dialogue: '', effect: 'None' },
+                    { action: '', feeling: '', camera: 'Wide shot', dialogue: '', effect: 'Action lines' },
+                    { action: '', feeling: '', camera: 'Close-up', dialogue: '', effect: 'Sound effect' }
+                ]
+            },
+            promptText: '',
+            externalExhibitionUrl: ''
+        };
+
+        // Initialize 4-Panel Storyboard UI Inputs
+        function renderPanelsUI() {
+            const container = document.getElementById('panelsContainer');
+            const panelLabels = [
+                { num: 1, title: 'Panel 1: Beginning (발단)', hint: 'Introduce characters & problem' },
+                { num: 2, title: 'Panel 2: Idea / Action (전개)', hint: 'Show the adaptation change' },
+                { num: 3, title: 'Panel 3: Climax (위기/절정)', hint: 'The big moment happens!' },
+                { num: 4, title: 'Panel 4: Ending (결말)', hint: 'Show the effect & feelings' }
+            ];
+
+            container.innerHTML = panelLabels.map((p, idx) => `
+                <div class="panel-box p-4 sm:p-5 flex flex-col justify-between space-y-3 relative">
+                    <div class="flex items-center justify-between border-b-2 border-gray-100 pb-2">
+                        <span class="font-display font-bold text-base text-farm-brown">${p.title}</span>
+                        <span class="text-[11px] font-semibold bg-farm-cream text-farm-wood px-2.5 py-0.5 rounded-full border border-amber-200">
+                            ${p.hint}
+                        </span>
+                    </div>
+
+                    <!-- 1. Scene & Action -->
+                    <div>
+                        <label class="block text-sm font-bold text-farm-brown mb-1.5">
+                            1. Scene & Action <span class="font-normal text-farm-wood">(What is happening?)</span>
+                        </label>
+                        <input type="text" id="p${idx}_action" placeholder="e.g., Wilbur looks sad in the classroom."
+                            class="w-full bg-farm-cream rounded-xl px-3.5 py-2.5 text-base text-farm-brown border border-gray-200 focus:border-farm-leaf focus:outline-none"
+                            oninput="handlePanelActionInput(${idx}, this.value)">
+                        <!-- Inline AI Feedback Area for Panel Scene & Action -->
+                        <div id="fb-panel-${idx}" class="mt-2.5"></div>
+                    </div>
+
+                    <!-- 2. Character's Feeling & 3. Camera/View -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-bold text-farm-brown mb-1">
+                                2. Feeling <span class="font-normal text-farm-wood">(감정)</span>
+                            </label>
+                            <input type="text" id="p${idx}_feeling" placeholder="e.g., worried, hopeful"
+                                class="w-full bg-farm-cream rounded-xl px-3.5 py-2.5 text-sm sm:text-base text-farm-brown border border-gray-200 focus:border-farm-leaf focus:outline-none"
+                                oninput="updatePanel(${idx}, 'feeling', this.value)">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-farm-brown mb-1">
+                                3. Camera / View <span class="font-normal text-farm-wood">(구도)</span>
+                            </label>
+                            <select id="p${idx}_camera" onchange="updatePanel(${idx}, 'camera', this.value)"
+                                class="w-full bg-farm-cream rounded-xl px-3 py-2.5 text-sm sm:text-base text-farm-brown border border-gray-200 focus:border-farm-leaf focus:outline-none">
+                                <option value="Wide shot">Wide shot (넓게)</option>
+                                <option value="Close-up">Close-up (표정 강조)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 4. Dialogue & 5. Comic Effects -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-sm font-bold text-farm-brown mb-1">
+                                4. Dialogue <span class="font-normal text-farm-wood">(대사)</span>
+                            </label>
+                            <input type="text" id="p${idx}_dialogue" placeholder='e.g., "Don’t worry, Wilbur!"'
+                                class="w-full bg-farm-cream rounded-xl px-3.5 py-2.5 text-base text-farm-brown border border-gray-200 focus:border-farm-leaf focus:outline-none"
+                                oninput="updatePanel(${idx}, 'dialogue', this.value)">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-farm-brown mb-1">
+                                5. Effect <span class="font-normal text-farm-wood">(효과)</span>
+                            </label>
+                            <select id="p${idx}_effect" onchange="updatePanel(${idx}, 'effect', this.value)"
+                                class="w-full bg-farm-cream rounded-xl px-3.5 py-2.5 text-sm sm:text-base text-farm-brown border border-gray-200 focus:border-farm-leaf focus:outline-none">
+                                <option value="None">None (없음)</option>
+                                <option value="Action lines">Action lines (동작선)</option>
+                                <option value="Exaggeration">Exaggeration (과장 표현)</option>
+                                <option value="Sound effect">Sound effect (효과음)</option>
+                                <option value="Sparkles and hearts">Sparkles / Hearts (반짝임/하트)</option>
+                                <option value="Dramatic shadow">Dramatic shadow (어두운 그림자)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            if (appState.externalExhibitionUrl) {
+                const extLink = document.getElementById('externalExhibitionLink');
+                if (extLink) extLink.href = appState.externalExhibitionUrl;
+            }
+
+            syncActivity1Summary();
+        }
+
+        function updatePanel(index, field, value) {
+            appState.act2.panels[index][field] = value;
+            saveState();
+        }
+
+        // Load saved data from localStorage
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                }
+            } catch (e) {
+                console.warn('Could not load saved state:', e);
+            }
+
+            // Populate UI fields
+            document.getElementById('globalGroupName').value = appState.groupName || '';
+            document.getElementById('inputKeep').value = appState.act1.keep ?? 'I will keep ';
+            document.getElementById('inputChange').value = appState.act1.change ?? 'I will change ';
+            document.getElementById('inputEffect').value = appState.act1.effect ?? 'This will make ';
+
+            document.getElementById('commonChars').value = appState.act2.characters || '';
+            document.getElementById('commonSetting').value = appState.act2.setting || '';
+            document.getElementById('commonStyle').value = appState.act2.style || 'Warm pastel storybook comic style';
+
+            appState.act2.panels.forEach((p, idx) => {
+                if (document.getElementById(`p${idx}_action`)) {
+                    document.getElementById(`p${idx}_action`).value = p.action || '';
+                    document.getElementById(`p${idx}_feeling`).value = p.feeling || '';
+                    document.getElementById(`p${idx}_camera`).value = p.camera || 'Wide shot';
+                    document.getElementById(`p${idx}_dialogue`).value = p.dialogue || '';
+                    document.getElementById(`p${idx}_effect`).value = p.effect || 'None';
+                }
+            });
+
+            syncActivity1Summary();
+        }
+
+        // Save data to localStorage
+        function saveState() {
+            appState.groupName = document.getElementById('globalGroupName').value;
+            appState.act1.keep = document.getElementById('inputKeep').value;
+            appState.act1.change = document.getElementById('inputChange').value;
+            appState.act1.effect = document.getElementById('inputEffect').value;
+
+            appState.act2.characters = document.getElementById('commonChars').value;
+            appState.act2.setting = document.getElementById('commonSetting').value;
+            appState.act2.style = document.getElementById('commonStyle').value;
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                const indicator = document.getElementById('saveIndicator');
+                indicator.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span> Saved`;
+            } catch (e) {
+                console.warn('Save failed:', e);
+            }
+        }
+
+        // =========================================================================
+        // 3. REAL-TIME AUTO AI FEEDBACK ENGINE (GEMINI API + DEBOUNCING)
+        // =========================================================================
+        const debounceTimers = {};
+        const lastEvaluatedText = {};
+        const latestRequestId = {};
+
+        function handleAct1Input(field) {
+            saveState();
+            const mapId = { keep: 'inputKeep', change: 'inputChange', effect: 'inputEffect' };
+            const rawVal = document.getElementById(mapId[field]).value;
+            const key = `act1-${field}`;
+            const containerId = `fb-act1-${field}`;
+
+            scheduleAutoFeedback(key, rawVal, containerId, {
+                type: 'act1',
+                field: field,
+                context: {
+                    keep: appState.act1.keep,
+                    change: appState.act1.change,
+                    effect: appState.act1.effect
+                }
+            });
+        }
+
+        function handlePanelActionInput(panelIdx, value) {
+            updatePanel(panelIdx, 'action', value);
+            const key = `panel-${panelIdx}`;
+            const containerId = `fb-panel-${panelIdx}`;
+
+            scheduleAutoFeedback(key, value, containerId, {
+                type: 'act2',
+                panelNum: panelIdx + 1,
+                context: {
+                    keep: appState.act1.keep,
+                    change: appState.act1.change,
+                    effect: appState.act1.effect
+                }
+            });
+        }
+
+        function scheduleAutoFeedback(key, rawText, containerId, meta) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            // Strip default starter phrases to check if user actually typed something
+            const stripped = rawText
+                .replace(/^i will keep/i, '')
+                .replace(/^i will change/i, '')
+                .replace(/^this will make/i, '')
+                .trim();
+
+            clearTimeout(debounceTimers[key]);
+
+            // If empty or just the starter prefix, clear feedback
+            if (!stripped) {
+                delete lastEvaluatedText[key];
+                container.innerHTML = '';
+                return;
+            }
+
+            // Show subtle typing/waiting indicator immediately
+            container.innerHTML = `
+                <div class="flex items-center gap-2 text-sm text-farm-wood/80 px-3 py-2 rounded-xl bg-farm-cream/80 border border-amber-100">
+                    <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                    <span>Waiting for you to finish typing...</span>
+                </div>
+            `;
+
+            // 1.5s Debounce
+            debounceTimers[key] = setTimeout(() => {
+                triggerGeminiFeedback(key, rawText.trim(), stripped, containerId, meta);
+            }, 1500);
+        }
+
+        async function triggerGeminiFeedback(key, fullText, strippedText, containerId, meta) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            // Prevent duplicate API calls for identical text
+            if (lastEvaluatedText[key] === fullText) return;
+
+            // Track request version to prevent race conditions / stale overwrites
+            const reqId = (latestRequestId[key] || 0) + 1;
+            latestRequestId[key] = reqId;
+
+            // Show active AI analyzing indicator
+            container.innerHTML = `
+                <div class="flex items-center gap-2.5 text-sm font-medium text-farm-leaf px-3.5 py-2.5 rounded-xl bg-farm-green/60 border border-farm-sage/50">
+                    <svg class="animate-spin h-4 w-4 text-farm-leaf" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                    <span>AI Coach is reading your idea...</span>
+                </div>
+            `;
+
+            // 입력 데이터 유실 방지를 위해 API 호출 직전 상태를 확실히 저장
+            saveState();
+
+            const systemPrompt = `You are a warm, encouraging middle school Grade 2 English teacher coaching students adapting the novel "Charlotte's Web" into a 4-panel comic.
+Analyze the student's short English input and classify it into ONE of three statuses:
+- "sufficient": The idea is clear and specific. Even if there are small grammar or spelling mistakes, if the meaning is clear, mark it "sufficient".
+  * In "message": Write ONLY warm, specific praise explaining WHY it is a good choice (1-2 short sentences). DO NOT include any question in "message".
+  * In "challengeQuestion": Write ONLY ONE short, simple follow-up question focused ONLY on the current step to help them think a little deeper (DO NOT repeat this in "message"):
+    - If evaluating KEEP: Ask ONLY about what specific part or quality of that kept element they want to highlight (e.g., "What part of their friendship do you want to show most?"). NEVER ask about what they will change, the effect, or the 4-panel comic yet.
+    - If evaluating CHANGE: Ask ONLY for one concrete detail about that changed element (e.g., "What does the new place look like?" or "How is this new character different?"). NEVER ask about the effect or future panels yet.
+    - If evaluating EFFECT: Ask ONLY about how the reader or characters will feel because of this effect (e.g., "How will Wilbur feel in this new situation?").
+    - If evaluating Activity 2 Panel Action: Ask one tiny detail about expression or mood in that panel.
+- "needs_improvement": The sentence is too vague or general (e.g., "I will change it", "Something good", "Wilbur does something"). Ask ONE short, easy question about the current step in "message" to make it clearer. Leave "challengeQuestion" empty.
+- "needs_help": The student wrote nonsense, random letters, "I don't know", or is clearly stuck (1-2 vague words). Provide a gentle message, plus a guiding hint and a partial example (never write the full final answer for them). Leave "challengeQuestion" empty.
+
+CRITICAL RULES:
+1. NEVER repeat the same question in both "message" and "challengeQuestion".
+2. Use very simple, short English for Korean 8th graders (middle school Grade 2).`;
+
+            let userQuery = '';
+            if (meta.type === 'act1') {
+                userQuery = `Activity 1 - Adaptation Planner (${meta.field.toUpperCase()}):
+Student wrote: "${fullText}"
+Other parts for context: KEEP="${meta.context.keep}", CHANGE="${meta.context.change}", EFFECT="${meta.context.effect}".
+Evaluate "${fullText}".`;
+            } else {
+                userQuery = `Activity 2 - 4-Panel Comic Storyboard (Panel ${meta.panelNum} Scene & Action):
+Student wrote: "${fullText}"
+Group's Adaptation Plan: KEEP="${meta.context.keep}", CHANGE="${meta.context.change}", EFFECT="${meta.context.effect}".
+Evaluate if Panel ${meta.panelNum}'s action is clear enough to draw in a comic.`;
+            }
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            status: {
+                                type: "STRING",
+                                enum: ["sufficient", "needs_improvement", "needs_help"]
+                            },
+                            message: {
+                                type: "STRING",
+                                description: "Short, encouraging feedback or guiding question in easy Grade 2 English."
+                            },
+                            challengeQuestion: {
+                                type: "STRING",
+                                description: "For 'sufficient' status, ONE open-ended scaffolding question (e.g., Why did you choose this? How does it affect the story?) in easy Grade 2 English. Empty string if not sufficient."
+                            },
+                            hint: {
+                                type: "STRING",
+                                description: "A gentle thinking hint (only shown if student clicks Show a hint)."
+                            },
+                            example: {
+                                type: "STRING",
+                                description: "A simple, inspiring partial example (only shown if student clicks Show an example)."
+                            }
+                        },
+                        required: ["status", "message", "challengeQuestion", "hint", "example"]
+                    }
+                }
+            };
+
+            // 보안 원칙: 프론트엔드에 API 키를 노출하지 않고 서버의 /api/gemini-coach 엔드포인트를 호출합니다.
+            const apiUrl = '/api/gemini-coach';
+
+            try {
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                // Ignore outdated response if student typed newer text while waiting
+                if (latestRequestId[key] !== reqId) return;
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.error);
+                }
+
+                const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!jsonText) throw new Error('Empty AI response');
+
+                const parsed = JSON.parse(jsonText);
+                lastEvaluatedText[key] = fullText;
+                renderFeedbackCard(container, key, parsed, meta);
+
+            } catch (error) {
+                if (latestRequestId[key] !== reqId) return;
+                // API 오류 또는 사용량 초과 시에도 학생의 입력 내용은 그대로 유지되며 재시도 버튼을 제공합니다.
+                const isQuota = (error.message || '').includes('429') || (error.message || '').toLowerCase().includes('quota');
+                const errorMsg = isQuota
+                    ? '⚠️ AI Coach is busy right now (quota limit). Your writing is safely saved!'
+                    : '⚠️ AI Coach could not connect right now. Your writing is safely saved!';
+
+                container.innerHTML = `
+                    <div class="bg-red-50 border border-red-200 rounded-2xl p-3.5 text-sm text-red-800 flex items-center justify-between gap-2">
+                        <span>${errorMsg}</span>
+                        <button type="button" onclick="retryFeedback('${key}')"
+                            class="bg-white hover:bg-red-100 text-red-800 font-bold text-xs px-3 py-1.5 rounded-xl border border-red-200 shrink-0">
+                            🔄 Try Again
+                        </button>
+                    </div>
+                `;
+                // Store retry handler
+                window._retryPayloads = window._retryPayloads || {};
+                window._retryPayloads[key] = () => {
+                    delete lastEvaluatedText[key];
+                    triggerGeminiFeedback(key, fullText, strippedText, containerId, meta);
+                };
+            }
+        }
+
+        function retryFeedback(key) {
+            if (window._retryPayloads && window._retryPayloads[key]) {
+                window._retryPayloads[key]();
+            }
+        }
+
+        async function fetchWithBackoff(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res;
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+        function renderFeedbackCard(container, key, data, meta) {
+            const safeUid = key.replace(/[^a-zA-Z0-9]/g, '_');
+
+            if (data.status === 'sufficient') {
+                // State A: Sufficient Answer (Praise + Highlighted single follow-up question)
+                let cleanMessage = (data.message || '').trim();
+                const cleanQuestion = (data.challengeQuestion || '').trim();
+
+                // Safety guard: if the model still included the question at the end of message, strip it
+                if (cleanQuestion && cleanMessage.endsWith(cleanQuestion)) {
+                    cleanMessage = cleanMessage.slice(0, -cleanQuestion.length).trim();
+                }
+
+                const followUpHtml = cleanQuestion
+                    ? `<p class="text-sm sm:text-base mt-2 leading-relaxed"><mark class="bg-amber-200/90 text-farm-brown font-bold px-1.5 py-0.5 rounded-md box-decoration-clone">${escapeHtml(cleanQuestion)}</mark></p>`
+                    : `<span class="block text-xs sm:text-sm text-farm-leaf/90 mt-1.5 font-medium">✨ Great scene! Add feeling or dialogue below if you like.</span>`;
+
+                container.innerHTML = `
+                    <div class="bg-farm-green/90 border-2 border-farm-sage rounded-2xl p-3.5 sm:p-4 text-farm-brown animate-fade-in">
+                        <div class="flex items-start gap-2.5">
+                            <span class="text-xl shrink-0">🌟</span>
+                            <div class="text-sm sm:text-base leading-relaxed w-full">
+                                <p class="font-bold text-farm-leaf">${escapeHtml(cleanMessage)}</p>
+                                ${followUpHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (data.status === 'needs_improvement') {
+                // State B: Needs Improvement (Yellow/Orange gentle guiding question)
+                container.innerHTML = `
+                    <div class="bg-farm-yellow border-2 border-amber-300 rounded-2xl p-3.5 sm:p-4 text-farm-brown animate-fade-in">
+                        <div class="flex items-start gap-2.5">
+                            <span class="text-xl shrink-0">💡</span>
+                            <div class="text-sm sm:text-base leading-snug">
+                                <p class="font-bold text-amber-900">Let's make it clearer!</p>
+                                <p class="text-farm-brown mt-0.5">${escapeHtml(data.message)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // State C: Needs Help (On-demand Example & Hint buttons, hidden by default)
+                container.innerHTML = `
+                    <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-3.5 sm:p-4 text-farm-brown space-y-2.5 animate-fade-in">
+                        <div class="flex items-start gap-2.5">
+                            <span class="text-xl shrink-0">🤝</span>
+                            <div class="text-sm sm:text-base leading-snug">
+                                <p class="font-bold text-farm-barn">Need help?</p>
+                                <p class="text-farm-brown mt-0.5">${escapeHtml(data.message)}</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button type="button" onclick="toggleSupportBox('${safeUid}_hint')"
+                                class="bg-white hover:bg-amber-50 text-farm-brown font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-amber-300 shadow-sm transition-all">
+                                💡 Show a hint
+                            </button>
+                            <button type="button" onclick="toggleSupportBox('${safeUid}_example')"
+                                class="bg-white hover:bg-green-50 text-farm-leaf font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-farm-sage shadow-sm transition-all">
+                                📝 Show an example
+                            </button>
+                        </div>
+                        <div id="${safeUid}_hint" class="hidden bg-white/90 p-3 rounded-xl border border-amber-200 text-sm text-farm-brown">
+                            <span class="font-bold text-amber-800">Hint:</span> ${escapeHtml(data.hint)}
+                        </div>
+                        <div id="${safeUid}_example" class="hidden bg-white/90 p-3 rounded-xl border border-farm-sage text-sm text-farm-brown">
+                            <span class="font-bold text-farm-leaf">Example idea:</span> ${escapeHtml(data.example)}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function toggleSupportBox(elId) {
+            const el = document.getElementById(elId);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function escapeHtml(str) {
+            return (str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // =========================================================================
+        // 4. NAVIGATION & TAB SWITCHING
+        // =========================================================================
+        function switchTab(tabId) {
+            saveState();
+
+            // Hide all tab sections
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // Show target tab section
+            const targetSection = document.getElementById(`tab-${tabId}`);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+
+            // Update active button styling in top navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('bg-white/70', 'hover:bg-white', 'text-farm-brown', 'border', 'border-amber-200/60');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('bg-white/70', 'hover:bg-white', 'text-farm-brown', 'border', 'border-amber-200/60');
+                }
+            });
+
+            // Auto-link data when entering Activity 2 or Prompt Studio
+            if (tabId === 'activity-2') {
+                syncActivity1Summary();
+            } else if (tabId === 'prompt-studio') {
+                buildPromptFromState();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function syncActivity1Summary() {
+            const k = appState.act1.keep.trim();
+            const c = appState.act1.change.trim();
+            const e = appState.act1.effect.trim();
+
+            document.getElementById('summaryKeep').textContent = (k && k !== 'I will keep') ? k : '(Not written yet in Activity 1)';
+            document.getElementById('summaryChange').textContent = (c && c !== 'I will change') ? c : '(Not written yet in Activity 1)';
+            document.getElementById('summaryEffect').textContent = (e && e !== 'This will make') ? e : '(Not written yet in Activity 1)';
+        }
+
+        // =========================================================================
+        // 3. ACTIVITY 1: HINT TOGGLE & AI ADAPTATION COACH
+        // =========================================================================
+        function toggleAct1Hints() {
+            const box = document.getElementById('act1HintBox');
+            box.classList.toggle('hidden');
+        }
+
+        /**
+         * Pedagogical AI Coach for Activity 1
+         * Evaluates specificity & logical connection without penalizing minor grammar errors.
+         * Never writes the answer for the student.
+         */
+        function evaluateActivity1() {
+            saveState();
+            const keepRaw = appState.act1.keep.trim();
+            const changeRaw = appState.act1.change.trim();
+            const effectRaw = appState.act1.effect.trim();
+
+            // Strip starter prompts to inspect actual student content
+            const keepContent = keepRaw.replace(/^i will keep/i, '').trim();
+            const changeContent = changeRaw.replace(/^i will change/i, '').trim();
+            const effectContent = effectRaw.replace(/^this will make/i, '').trim();
+
+            const feedbackArea = document.getElementById('act1FeedbackArea');
+            feedbackArea.classList.remove('hidden');
+
+            // Check for vague words or missing parts
+            const vagueWords = ['something', 'anything', 'it', 'story', 'good', 'fun', 'nice', 'everything', 'nothing'];
+            const isTooShort = (str) => str.split(/\s+/).filter(Boolean).length < 2;
+            const isTooVague = (str) => vagueWords.includes(str.toLowerCase().replace(/[.!?]/g, ''));
+
+            let missingReason = '';
+            let followUpQuestion = '';
+            let miniHint = '';
+
+            if (!keepContent || isTooShort(keepContent) || isTooVague(keepContent)) {
+                missingReason = 'Your <strong>KEEP</strong> sentence needs a clearer detail from the novel.';
+                followUpQuestion = 'What specific part of <em>Charlotte\'s Web</em> (friendship, characters, or message) do you want to keep?';
+                miniHint = 'Try naming a character or theme, like <em>"Charlotte and Wilbur\'s friendship"</em>.';
+            } else if (!changeContent || isTooShort(changeContent) || isTooVague(changeContent)) {
+                missingReason = 'Your <strong>CHANGE</strong> idea is a bit general. Let\'s make the direction clear!';
+                followUpQuestion = 'How will you change it? (For example: a new place, time, or object?)';
+                miniHint = 'Try: <em>"I will change the farm to a modern middle school."</em>';
+            } else if (!effectContent || isTooShort(effectContent) || isTooVague(effectContent)) {
+                missingReason = 'Let\'s connect your change to <strong>EFFECT</strong>! How does the story feel different now?';
+                followUpQuestion = 'Because of your change, how will the story or characters feel?';
+                miniHint = 'Try: <em>"This will make the story funnier and closer to our lives."</em>';
+            }
+
+            if (missingReason) {
+                // Path 1: Developing / Needs Clarity (미도달 - 맞춤형 추가 질문 제공)
+                feedbackArea.innerHTML = `
+                    <div class="bg-farm-yellow/80 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">🌱</span>
+                            <h4 class="font-bold text-farm-brown text-base">Good try! Let's make your idea clearer.</h4>
+                        </div>
+                        <p class="text-sm text-farm-brown">${missingReason}</p>
+                        <div class="bg-white p-3.5 rounded-xl border border-amber-200">
+                            <p class="text-xs font-bold text-farm-leaf uppercase mb-1">Coach's Question for Your Group:</p>
+                            <p class="text-sm sm:text-base font-bold text-farm-brown">"${followUpQuestion}"</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-1">
+                            <button onclick="document.getElementById('miniHint1').classList.toggle('hidden')"
+                                class="text-xs font-bold text-amber-800 underline hover:text-farm-brown">
+                                💡 Show a small example (힌트 보기)
+                            </button>
+                            <span class="text-xs text-farm-wood">Edit your box above and check again!</span>
+                        </div>
+                        <p id="miniHint1" class="hidden text-xs bg-white/80 p-2.5 rounded-lg text-farm-wood border border-amber-100">
+                            ${miniHint}
+                        </p>
+                    </div>
+                `;
+            } else {
+                // Path 2: Achieved / Logical Connection (도달 - 심화 질문 자율 제안)
+                feedbackArea.innerHTML = `
+                    <div class="bg-farm-green/70 border-2 border-farm-sage rounded-2xl p-4 sm:p-5 space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">🌟</span>
+                            <h4 class="font-bold text-farm-leaf text-base">Great work! Your KEEP–CHANGE–EFFECT plan connects well!</h4>
+                        </div>
+                        <p class="text-sm text-farm-brown">
+                            You clearly decided what to keep, what to change, and how it affects the story.
+                        </p>
+                        <div class="bg-white p-4 rounded-xl border border-farm-sage/60 space-y-2">
+                            <span class="inline-block text-[11px] font-bold bg-farm-yellow text-amber-900 px-2.5 py-0.5 rounded-full">
+                                🚀 Optional Challenge (심화 질문 - 자율 선택)
+                            </span>
+                            <p class="text-sm font-bold text-farm-brown">
+                                "Challenge: Why did your group choose this specific change? How does it affect the story's main message about friendship?"
+                            </p>
+                            <textarea rows="2" placeholder="(Optional) Write your group's deeper thought here, or move directly to Activity 2!"
+                                class="w-full bg-farm-cream rounded-lg p-2 text-xs sm:text-sm text-farm-brown border border-gray-200 focus:outline-none focus:border-farm-leaf resize-none"></textarea>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // 4. ACTIVITY 2: AI STORYBOARD COACH
+        // =========================================================================
+        function evaluateActivity2() {
+            saveState();
+            const panels = appState.act2.panels;
+            const feedbackArea = document.getElementById('act2FeedbackArea');
+            feedbackArea.classList.remove('hidden');
+
+            // Check one missing element at a time (never overwhelm with multiple questions)
+            let incompletePanelIdx = -1;
+            let missingType = '';
+
+            for (let i = 0; i < panels.length; i++) {
+                if (!panels[i].action || panels[i].action.trim().length < 3) {
+                    incompletePanelIdx = i;
+                    missingType = 'action';
+                    break;
+                }
+                if (!panels[i].dialogue || panels[i].dialogue.trim().length < 2) {
+                    incompletePanelIdx = i;
+                    missingType = 'dialogue';
+                    break;
+                }
+            }
+
+            if (incompletePanelIdx !== -1) {
+                const pNum = incompletePanelIdx + 1;
+                const question = missingType === 'action'
+                    ? `In Panel ${pNum}, what does the character do?`
+                    : `In Panel ${pNum}, what does the character say?`;
+
+                feedbackArea.innerHTML = `
+                    <div class="bg-farm-yellow/80 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 space-y-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">✏️</span>
+                            <h4 class="font-bold text-farm-brown text-base">Let's complete Panel ${pNum} first!</h4>
+                        </div>
+                        <p class="text-sm font-bold text-farm-brown bg-white p-3 rounded-xl border border-amber-200">
+                            "${question}"
+                        </p>
+                        <p class="text-xs text-farm-wood">
+                            A short, simple sentence in Panel ${pNum} will help the AI draw the right scene!
+                        </p>
+                    </div>
+                `;
+            } else {
+                // Check if feelings/camera were used thoughtfully
+                const hasFeelings = panels.some(p => p.feeling && p.feeling.trim().length > 1);
+                const challengePrompt = hasFeelings
+                    ? `How can the characters show their feelings through their faces or body language in Panel 3 and 4?`
+                    : `How does your main character feel in Panel 4? Try adding a feeling word or Close-up view!`;
+
+                feedbackArea.innerHTML = `
+                    <div class="bg-farm-green/70 border-2 border-farm-sage rounded-2xl p-4 sm:p-5 space-y-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">🎬</span>
+                            <h4 class="font-bold text-farm-leaf text-base">Awesome storyboard! All 4 panels have clear action and dialogue.</h4>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-xl border border-farm-sage/60">
+                            <span class="text-[11px] font-bold text-farm-leaf uppercase block mb-1">Director's Tip (표현 효과 심화 질문):</span>
+                            <p class="text-sm font-bold text-farm-brown">"${challengePrompt}"</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // 5. AI PROMPT STUDIO (AUTO-GENERATION & COPY)
+        // =========================================================================
+        function buildPromptFromState() {
+            const keep = appState.act1.keep.trim() || 'Keep the core friendship from Charlotte\'s Web';
+            const change = appState.act1.change.trim() || 'Adapt the setting creatively';
+            const effect = appState.act1.effect.trim() || 'Make the story engaging and heartwarming';
+
+            const chars = appState.act2.characters.trim() || 'Wilbur (a friendly little pig) and Charlotte (a clever spider)';
+            const setting = appState.act2.setting.trim() || 'A warm, detailed setting matching the adapted story';
+            const style = appState.act2.style || 'Warm pastel storybook comic style';
+
+            const panelDescriptions = appState.act2.panels.map((p, idx) => {
+                const action = p.action.trim() || 'Characters interact in the scene';
+                const feeling = p.feeling.trim() ? `Expression/Feeling: ${p.feeling.trim()}.` : '';
+                const camera = p.camera ? `Camera angle: ${p.camera}.` : '';
+                const dialogue = p.dialogue.trim() ? `Speech bubble: "${p.dialogue.trim()}".` : '';
+                const effect = (p.effect && p.effect !== 'None') ? `Visual effect: ${p.effect}.` : '';
+                return `Panel ${idx + 1}: ${action}. ${feeling} ${camera} ${dialogue} ${effect}`.replace(/\s+/g, ' ').trim();
+            }).join('\n');
+
+            const fullPrompt = `Create a 4-panel comic strip (2x2 grid layout) adapted from the novel "Charlotte's Web".
+
+[Adaptation Concept]
+- Keep: ${keep}
+- Change: ${change}
+- Effect: ${effect}
+
+[Characters & Setting]
+- Characters: ${chars}
+- Setting: ${setting}
+- Art Style: ${style}. Keep character designs, outfits, and colors consistent across all 4 panels. Clear English speech bubbles, easy to read.
+
+[4-Panel Storyboard]
+${panelDescriptions}`;
+
+            appState.promptText = fullPrompt;
+            document.getElementById('generatedPromptText').value = fullPrompt;
+            saveState();
+        }
+
+        function copyGeneratedPrompt() {
+            const textarea = document.getElementById('generatedPromptText');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+
+            try {
+                // Using execCommand('copy') as required for iFrame compatibility
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('📋 Prompt copied! Paste it into your AI image tool.');
+                } else {
+                    showToast('⚠️ Please select the text and press Ctrl+C / Cmd+C.');
+                }
+            } catch (err) {
+                showToast('⚠️ Please select the text and press Ctrl+C / Cmd+C.');
+            }
+        }
+
+        // Handle External Comic Exhibition Site Navigation
+        function handleExternalExhibitionClick(event) {
+            const linkEl = document.getElementById('externalExhibitionLink');
+            const targetHref = linkEl ? linkEl.getAttribute('href') : '';
+            if (!targetHref || targetHref === '#comic-exhibition') {
+                event.preventDefault();
+                showToast('🖼️ 별도의 Comic Exhibition 사이트 주소를 연결해 주세요.');
+            }
+        }
+
+        // Custom Toast Message Helper
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3200);
+        }
+
+        // Scroll Reveal Observer for Our Class Sections
+        function initScrollReveal() {
+            const sections = document.querySelectorAll('.scroll-section');
+            if (!('IntersectionObserver' in window)) {
+                sections.forEach(s => s.classList.add('is-visible'));
+                return;
+            }
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            sections.forEach(section => observer.observe(section));
+        }
+
+        // Initialize App on Load
+        window.onload = function() {
+            renderPanelsUI();
+            loadState();
+            initScrollReveal();
+        };
+    </script>
+</body>
+</html>
